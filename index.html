@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CityFix – Pothole reporting and resolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" id="brand">CityFix<i></i></a>
+  <nav id="nav"></nav>
+</header>
+
+<main>
+<section id="home" class="view">
+  <div class="hero">
+    <h1>Report a pothole.<br>Watch it get fixed.</h1>
+    <p>Take a live photo, we tag the exact location, and the municipal team picks it up from there. Same pothole reported twice? We link the reports so crews fix it once.</p>
+    <div class="cta">
+      <button class="btn yellow" data-go="citizen">Report as a citizen</button>
+      <button class="btn ghost" data-go="authority">Authority login</button>
+    </div>
+    <div class="road"><span class="hole"></span></div>
+  </div>
+  <ul class="facts">
+    <li><b>Live camera only</b>No gallery uploads, so every photo is of the real pothole.</li>
+    <li><b>GPS on every report</b>Location is attached automatically from your device.</li>
+    <li><b>Duplicates linked</b>Reports within 50 m of an open complaint join the original.</li>
+    <li><b>Track every step</b>Pending, In Progress, Resolved, with your complaint ID.</li>
+  </ul>
+</section>
+
+<section id="auth" class="view" hidden>
+  <form id="authForm" class="card narrow" autocomplete="on">
+    <h2 id="authTitle">Log in</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" data-mode="login" class="on">Log in</button>
+      <button type="button" data-mode="signup">Create account</button>
+    </div>
+    <label class="su">Full name<input id="aName" autocomplete="name"></label>
+    <label>Email<input id="aEmail" type="email" required autocomplete="email"></label>
+    <label>Password<input id="aPw" type="password" minlength="6" required autocomplete="current-password"></label>
+    <fieldset class="su"><legend>I am a</legend>
+      <label class="inl"><input type="radio" name="role" value="citizen" checked> Citizen</label>
+      <label class="inl"><input type="radio" name="role" value="authority"> Municipal authority</label>
+    </fieldset>
+    <label class="su" id="codeRow" hidden>Authority access code<input id="aCode" placeholder="Issued by your department"></label>
+    <p class="err" id="aErr" role="alert"></p>
+    <button class="btn dark" id="aSubmit">Log in</button>
+    <p class="hint">Demo accounts: citizen@demo.com or officer@demo.com, password demo123.</p>
+  </form>
+</section>
+
+<section id="citizen" class="view" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Report a pothole</h2>
+      <div class="cam" id="cam">
+        <video id="vid" playsinline muted></video>
+        <img id="shot" alt="Captured pothole" hidden>
+        <p id="camMsg">Camera is off.</p>
+      </div>
+      <div class="row">
+        <button class="btn dark" id="camBtn" type="button">Open camera</button>
+        <button class="btn yellow" id="snapBtn" type="button" hidden>Capture photo</button>
+        <button class="link" id="demoBtn" type="button">No camera? Use a sample photo</button>
+      </div>
+      <p class="gps" id="gps">Finding your location…</p>
+      <label>What is the problem?
+        <textarea id="desc" rows="3" maxlength="200" placeholder="e.g. Deep pothole in the left lane, near the bus stop"></textarea>
+      </label>
+      <button class="btn dark wide" id="submitBtn" type="button">Submit report</button>
+    </div>
+    <div>
+      <h2>My complaints</h2>
+      <div id="mine"></div>
+    </div>
+  </div>
+</section>
+
+<section id="authority" class="view" hidden>
+  <div class="bar">
+    <h2>Municipal dashboard</h2>
+    <label class="inl">Show <select id="filter"><option value="">All reports</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select></label>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="grid2 dash">
+    <div id="map" aria-label="Map of pothole reports"></div>
+    <div id="list"></div>
+  </div>
+</section>
+</main>
+
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
