@@ -7,7 +7,7 @@ const DEPTS = ['Road Maintenance', 'Ward Office A', 'Ward Office B', 'Emergency 
 const STATUS = ['Pending', 'In Progress', 'Resolved'];
 const COLORS = { Pending: '#e0911a', 'In Progress': '#2f7fd1', Resolved: '#2e8b57' };
 /* AI photo check (Teachable Machine model in /model). Set STRICT_AI = true once model/ is uploaded. */
-const STRICT_AI = true, AI_MIN = 0.85, MODEL_URL = 'model1/';
+const STRICT_AI = true, AI_MIN = 0.85, MODEL_DIRS = ['mode1/', 'model/']; // folders tried in order
 const DUP_RADIUS_M = 50, AUTHORITY_CODE = 'PCMC-2026', DEFAULT_POS = [18.6298, 73.7997];
 
 const DB = {
@@ -110,8 +110,13 @@ async function startCam() {
   } catch { $('#camMsg').textContent = 'Camera blocked or unavailable. Allow camera access, or use a sample photo for the demo.'; $('#camMsg').hidden = false; }
 }
 function stopCam() { camStream?.getTracks().forEach(t => t.stop()); camStream = null; }
-let aiModel = null;
-(async () => { try { aiModel = await tmImage.load(MODEL_URL + 'model.json', MODEL_URL + 'metadata.json'); } catch { aiModel = null; } })();
+let aiModel = null, aiErr = '';
+(async () => {
+  for (const dir of MODEL_DIRS) {
+    try { aiModel = await tmImage.load(dir + 'model.json', dir + 'metadata.json'); aiErr = ''; return; }
+    catch (e) { aiErr += `[${dir}: ${e && e.message || e}] `; }
+  }
+})();
 async function checkPothole(canvas) {
   if (!aiModel) return { ok: !STRICT_AI, score: null, missing: true };
   const preds = await aiModel.predict(canvas);
@@ -133,7 +138,7 @@ async function setPhoto(canvas) {
   if (!r.ok) {
     draft.photo = null; $('#shot').hidden = true; $('#camMsg').hidden = false; $('#camMsg').textContent = 'Photo rejected.';
     m.className = 'err';
-    m.textContent = r.missing ? 'The AI model could not be loaded, so photos cannot be verified. Check the model folder.' : /screen/i.test(r.top || '') ? 'Invalid image: this looks like a photo of another screen. Photograph the real pothole on the road.' : `Invalid image: this does not look like a pothole (${pct}% match). Photograph the pothole on the road and try again.`;
+    m.textContent = r.missing ? 'The AI model could not be loaded, so photos cannot be verified. Details: ' + (aiErr || 'model still loading, wait a few seconds and retake.') : /screen/i.test(r.top || '') ? 'Invalid image: this looks like a photo of another screen. Photograph the real pothole on the road.' : `Invalid image: this does not look like a pothole (${pct}% match). Photograph the pothole on the road and try again.`;
     return;
   }
   const h = aHash(canvas);
