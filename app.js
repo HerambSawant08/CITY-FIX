@@ -106,10 +106,22 @@ async function startCam() {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
     const v = $('#vid'); v.srcObject = camStream; await v.play();
     v.hidden = false; $('#shot').hidden = true; $('#camMsg').hidden = true;
-    $('#snapBtn').hidden = false; $('#camBtn').textContent = 'Retake';
+    $('#snapBtn').hidden = false; $('#camBtn').textContent = 'Retake'; setupTorch();
   } catch { $('#camMsg').textContent = 'Camera blocked or unavailable. Allow camera access, or use a sample photo for the demo.'; $('#camMsg').hidden = false; }
 }
-function stopCam() { camStream?.getTracks().forEach(t => t.stop()); camStream = null; }
+function stopCam() { camStream?.getTracks().forEach(t => t.stop()); camStream = null; $('#flashBtn').hidden = true; }
+let torchOn = false; // camera flash (torch) for night photos; only shown where the browser supports it
+function setupTorch() {
+  const caps = camStream?.getVideoTracks()[0]?.getCapabilities?.() || {};
+  torchOn = false; $('#flashBtn').textContent = 'Flash: off'; $('#flashBtn').hidden = !caps.torch;
+}
+$('#flashBtn').onclick = async () => {
+  try {
+    torchOn = !torchOn;
+    await camStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] });
+    $('#flashBtn').textContent = 'Flash: ' + (torchOn ? 'on' : 'off');
+  } catch { torchOn = false; $('#flashBtn').textContent = 'Flash: off'; toast('Flash is not supported on this device.'); }
+};
 let aiModel = null, aiErr = '';
 (async () => {
   for (const dir of MODEL_DIRS) {
