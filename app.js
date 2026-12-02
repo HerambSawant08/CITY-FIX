@@ -7,7 +7,7 @@ const DEPTS = ['Road Maintenance', 'Ward Office A', 'Ward Office B', 'Emergency 
 const STATUS = ['Pending', 'In Progress', 'Resolved'];
 const COLORS = { Pending: '#e0911a', 'In Progress': '#2f7fd1', Resolved: '#2e8b57' };
 /* AI photo check (Teachable Machine model in /model). Set STRICT_AI = true once model/ is uploaded. */
-const STRICT_AI = false, AI_MIN = 0.85, MODEL_URL = 'model/';
+const STRICT_AI = true, AI_MIN = 0.85, MODEL_URL = 'model1/';
 const DUP_RADIUS_M = 50, AUTHORITY_CODE = 'PCMC-2026', DEFAULT_POS = [18.6298, 73.7997];
 
 const DB = {
